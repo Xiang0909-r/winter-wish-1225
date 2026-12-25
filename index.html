@@ -49,20 +49,45 @@ figcaption svg{margin-left:5px;vertical-align:middle;transform:rotate(8deg)}
 .small{color:var(--gold);font-size:15px;margin-bottom:12px}
 #quiz h2{font-size:clamp(21px,5.7vw,27px);margin-bottom:26px}
 #answers{width:min(100%,310px);display:grid;gap:12px}
-.answer,.opt,#no{border:1px solid #e4c18a69;background:linear-gradient(125deg,#1a2335f7,#101622f5);box-shadow:0 5px 18px #0002;transition:background .25s,transform .2s,border-color .2s}
+.answer,#no{border:1px solid #e4c18a69;background:linear-gradient(125deg,#1a2335f7,#101622f5);box-shadow:0 5px 18px #0002;transition:background .25s,transform .2s,border-color .2s}
 .answer{border-radius:15px;min-height:55px;font-size:17px}
 .answer.wrong{border-color:#f98a8a75;color:#ea9a9e;animation:shake .32s}
 .answer.out{color:#bd9698;text-decoration:line-through 2px #fe8181;background:#281924a8;animation:shake .32s}
 @keyframes shake{25%{transform:translateX(5px)}75%{transform:translateX(-5px)}}
-.answer.good,.opt[aria-pressed=true]{background:#ffe1a1;border-color:#ffeda8;color:#30210e}
+.answer.good{background:#ffe1a1;border-color:#ffeda8;color:#30210e}
 #feedback{margin:20px 0 0;min-height:30px;color:#ffb6aa}
 #reveal h2{margin-bottom:28px}
 #reveal em{font-style:normal;color:var(--gold)}
 #invite h2{margin-bottom:10px}
 #invite p{color:#f0decd;font-size:15px}
-#dates{display:flex;gap:12px;margin:25px 0 16px;width:min(100%,320px)}
-.opt{flex:1;border-radius:14px;padding:13px 4px;font-size:14px}
-.opt strong{font:500 24px/1.42 Georgia,serif;display:block}
+#invite{padding-inline:16px}
+#invite .portrait{width:clamp(95px,17dvh,165px);margin-bottom:12px}
+#invite h2{font-size:clamp(21px,6vw,27px);margin-bottom:6px}
+#calendar{margin-top:18px;width:min(100%,350px);padding:6px 9px 11px;border:1px solid #f5d2904d;border-radius:21px;background:linear-gradient(135deg,#192436ed,#0b1323f5);box-shadow:0 12px 30px #0003;font-variant-numeric:tabular-nums}
+#calendar header{display:flex;align-items:center;justify-content:space-between;color:#ffe3af}
+#calendar header button{width:44px;height:44px;font:28px/1 Georgia,serif}
+#calendar select{border:0;background:transparent;cursor:pointer;font-family:inherit;font-size:17px;font-weight:600;color:inherit;min-height:44px;padding:0 3px;outline-offset:1px}
+#calendar option{background:#121c2c;color:#ffe3af}
+#week,#dates{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));place-items:center}
+#week{font-size:13px;color:#b8c3d8;line-height:2.15}
+#week span:first-child,#week span:last-child{color:#f3bbad}
+.opt{position:relative;width:100%;height:clamp(37px,5.25dvh,45px);font-size:16px;border-radius:50%;isolation:isolate}
+.opt:before{content:"";position:absolute;z-index:-1;inset:0;margin:auto;width:min(96%,39px);aspect-ratio:1;border-radius:50%;box-sizing:border-box;transition:background .18s}
+.opt[aria-current=date]:before{border:1px solid #ffd29199}
+.opt[aria-pressed=true]{color:#2b1b10;font-weight:650}
+.opt[aria-pressed=true]:before{background:#ffdc98;box-shadow:0 0 13px #ffbd4633}
+#invite #chosen{margin-top:12px;color:#ffda94;font-size:16px;min-height:27px}
+#invite #chosen:empty{display:none}
+@media(max-height:735px){
+ #invite .portrait{width:90px;margin-bottom:6px}
+ #calendar{margin-top:10px}
+ #invite #chosen{margin-top:6px}
+}
+@media(max-height:610px){
+ #invite .portrait{display:none}
+ #invite{padding-block:18px}
+ #invite p{font-size:14px}
+}
 #arena{width:min(100%,330px);height:145px;position:relative}
 #arena button{position:absolute;border-radius:38px;transition:.28s ease;min-width:0;line-height:1.1;padding:0}
 #yes{left:0;top:12px;width:47%;height:54px;font-size:20px}
@@ -72,9 +97,9 @@ figcaption svg{margin-left:5px;vertical-align:middle;transform:rotate(8deg)}
 #ending .portrait{width:min(78vw,36dvh,340px);margin:0 auto 16px;animation:snuggle 3s ease-in-out infinite}
 @keyframes snuggle{50%{transform:translateY(-5px)}}
 #ending h1{font-size:clamp(26px,7.5vw,36px);color:#ffe2a6}
-#ending p{margin:12px auto}
+#ending p{margin:12px auto;font-size:clamp(14px,4.2vw,18px)}
 #replay{margin-top:16px;color:#decebc;font-size:14px;padding:10px 16px}
-@media(max-height:660px){.portrait{margin-bottom:10px}#letter{gap:15px}.photo{width:min(56vw,31dvh)}#letter p{line-height:1.75}#invite .portrait{width:128px}.answer{min-height:48px}}
+@media(max-height:660px){.portrait{margin-bottom:10px}#letter{gap:15px}.photo{width:min(56vw,31dvh)}#letter p{line-height:1.75}.answer{min-height:48px}}
 </style>
 </head>
 <body>
@@ -99,7 +124,7 @@ const questions=[
  ['我最喜歡妳什麼樣子？',['笑起來的樣子','生氣的樣子','認真的樣子'],2,'妳認真的時候真的很可愛。'],
  ['我今年聖誕節最想和誰過？',['Karina','周子瑜','楊超越'],-1,'']
 ];
-const dates=[['12/26','星期六'],['12/27','星期日'],['12/31','星期四']];
+const weekdays='日一二三四五六';
 const $=s=>document.querySelector(s),main=$('main'),canvas=$('#night'),c=canvas.getContext('2d',{alpha:false});
 const pi=Math.PI,tau=pi*2,{sin,cos,exp,pow,sqrt,abs,min,max}=Math;
 let seed=98;
@@ -515,13 +540,69 @@ function reveal(){
  $('#reveal button').onclick=invite
 }
 function invite(){
- show(pair('love')+'<h2>挑一天，跟我去約會吧</h2><p>想跟妳去吃點好吃的，再一起去看燈。<br>哪一天妳有空？</p><div id="dates">'+dates.map(([d,w])=>'<button class="opt" aria-pressed="false"><strong>'+d+'</strong>'+w+'</button>').join('')+'</div><div id="arena" hidden><button class="primary" id="yes">Yes</button><button id="no">No</button></div>','invite');
- let date,miss=0;
- const no=$('#no'),yes=$('#yes'),arena=$('#arena'),choices=[...document.querySelectorAll('.opt')];
- choices.forEach((b,i)=>b.onclick=()=>{
- choices.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));date=dates[i];arena.hidden=false;
- if(arena.getBoundingClientRect().bottom>innerHeight)arena.scrollIntoView({behavior:'smooth',block:'end'})
- });
+ show(pair('love')+`
+ <h2>挑一天，跟我去約會吧</h2>
+ <p>想跟妳去吃點好吃的，再一起去看燈。<br>哪一天妳有空？</p>
+ <div id="calendar" role="group" aria-label="選擇約會日期">
+  <header>
+   <button id="prev" aria-label="上個月">‹</button>
+   <div><select id="year" aria-label="年份"></select>
+   <select id="month" aria-label="月份"></select></div>
+   <button id="next" aria-label="下個月">›</button>
+  </header>
+  <div id="week" aria-hidden="true">${[...weekdays].map(w=>'<span>'+w+'</span>').join('')}</div>
+  <div id="dates"></div>
+ </div>
+ <p id="chosen" role="status"></p>
+ <div id="arena" hidden><button class="primary" id="yes">Yes</button><button id="no">No</button></div>`,'invite');
+ const no=$('#no'),yes=$('#yes'),arena=$('#arena');
+ const year=$('#year'),month=$('#month'),days=$('#dates'),chosen=$('#chosen');
+ const today=new Date();
+ let y=today.getFullYear(),m=today.getMonth(),date=null,miss=0;
+ for(let i=0;i<12;i++)month.add(new Option((i+1)+' 月',i));
+ function renderMonth(){
+  year.replaceChildren();
+  for(let i=max(1,y-10);i<=min(9999,y+10);i++)year.add(new Option(i+' 年',i));
+  year.value=y;month.value=m;
+  $('#prev').disabled=y===1&&m===0;
+  $('#next').disabled=y===9999&&m===11;
+  // 用裝置的當地日期計算星期與每月天數，避免跨時區偏一天。
+  const cursor=new Date();
+  cursor.setHours(12,0,0,0);
+  cursor.setFullYear(y,m,1);
+  const first=cursor.getDay();
+  cursor.setFullYear(y,m+1,0);
+  const count=cursor.getDate();
+  days.replaceChildren();
+  for(let d=1;d<=count;d++){
+   const b=document.createElement('button');
+   b.className='opt';b.textContent=d;
+   const weekday='星期'+weekdays[(first+d-1)%7],full=y+' 年 '+(m+1)+' 月 '+d+' 日';
+   b.setAttribute('aria-label',full+'，'+weekday);
+   b.setAttribute('aria-pressed',String(date?.[0]===full));
+   if(d===1)b.style.gridColumnStart=first+1;
+   if(y===today.getFullYear()&&m===today.getMonth()&&d===today.getDate())b.setAttribute('aria-current','date');
+   b.onclick=()=>{
+    days.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false');
+    b.setAttribute('aria-pressed','true');
+    date=[full,weekday];
+    chosen.textContent=full+'（'+weekday+'）';
+    arena.hidden=false;
+    if(arena.getBoundingClientRect().bottom>innerHeight)arena.scrollIntoView({behavior:'smooth',block:'end'})
+   };
+   days.append(b)
+  }
+ }
+ function moveMonth(delta){
+  m+=delta;
+  if(m===12){y++;m=0}else if(m===-1){y--;m=11}
+  renderMonth()
+ }
+ $('#prev').onclick=()=>moveMonth(-1);
+ $('#next').onclick=()=>moveMonth(1);
+ year.onchange=()=>{y=+year.value;renderMonth()};
+ month.onchange=()=>{m=+month.value;renderMonth()};
+ renderMonth();
  function dodge(e){
  e.preventDefault();miss++;
  let m=min(miss,5),positions=[['57%',82],['2%',89],['66%',4],['43%',94],['68%',17],['12%',88]];
@@ -533,11 +614,11 @@ function invite(){
  no.onpointerenter=e=>{if(e.pointerType==='mouse')dodge(e)};
  no.onpointerdown=e=>{if(e.pointerType!=='mouse')dodge(e)};
  no.onclick=e=>{if(!e.detail)dodge(e)};
- yes.onclick=()=>finish(date)
+ yes.onclick=()=>{if(date)finish(date)}
 }
 function finish([d,weekday]){
  phase='final';finalAt=time;document.body.className='';
- show(pair('love')+'<h1>'+d+'，說好囉！</h1><p>'+weekday+'要跟妳去約會。<br>怎麼辦，我已經開始期待了。</p><button id="replay">再看一次 ↻</button>','ending');
+ show(pair('love')+'<h1>說好囉！</h1><p>'+d+'（'+weekday+'）<br>怎麼辦，我已經開始期待了。</p><button id="replay">再看一次 ↻</button>','ending');
  $('#replay').onclick=()=>location.reload()
 }
 function resize(){
